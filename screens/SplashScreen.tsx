@@ -33,7 +33,7 @@ export default function SplashScreen({
         },
       ]}
     >
-      <Text style={styles.title}>Subs Track</Text>
+      <Text style={styles.title}>SubTrack</Text>
       <Text style={[styles.subtitle, { color: theme.accentSoft }]}>
         Your subscriptions, beautifully organized.
       </Text>
@@ -78,7 +78,7 @@ export function AuthBackground({
         ]}
       >
         <Image
-          source={require("../../assets/images/discordLogo.png")}
+          source={require("../assets/images/discordLogo.png")}
           blurRadius={blurRadius}
           style={styles.authLogoImage}
         />
@@ -91,7 +91,7 @@ export function AuthBackground({
         ]}
       >
         <Image
-          source={require("../../assets/images/netflixLogo.png")}
+          source={require("../assets/images/netflixLogo.png")}
           blurRadius={blurRadius}
           style={styles.authLogoImage}
         />
@@ -104,7 +104,7 @@ export function AuthBackground({
         ]}
       >
         <Image
-          source={require("../../assets/images/spotifyLogo.png")}
+          source={require("../assets/images/spotifyLogo.png")}
           blurRadius={blurRadius}
           style={styles.authLogoImage}
         />
@@ -117,7 +117,7 @@ export function AuthBackground({
         ]}
       >
         <Image
-          source={require("../../assets/images/cursoraiLogo.png")}
+          source={require("../assets/images/cursoraiLogo.png")}
           blurRadius={blurRadius}
           style={styles.authLogoImage}
         />
@@ -130,7 +130,7 @@ export function AuthBackground({
         ]}
       >
         <Image
-          source={require("../../assets/images/OpenAiLogo.png")}
+          source={require("../assets/images/OpenAiLogo.png")}
           blurRadius={blurRadius}
           style={styles.authLogoImage}
         />
@@ -143,7 +143,7 @@ export function AuthBackground({
         ]}
       >
         <Image
-          source={require("../../assets/images/canvaLogo.png")}
+          source={require("../assets/images/canvaLogo.png")}
           blurRadius={blurRadius}
           style={styles.authLogoImage}
         />
@@ -156,7 +156,7 @@ export function AuthBackground({
         ]}
       >
         <Image
-          source={require("../../assets/images/cloudLogo.png")}
+          source={require("../assets/images/cloudLogo.png")}
           blurRadius={blurRadius}
           style={styles.authLogoImage}
         />
@@ -169,7 +169,7 @@ export function AuthBackground({
         ]}
       >
         <Image
-          source={require("../../assets/images/googleServicesLogo.png")}
+          source={require("../assets/images/googleServicesLogo.png")}
           blurRadius={blurRadius}
           style={styles.authLogoImage}
         />

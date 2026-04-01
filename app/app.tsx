@@ -13,16 +13,16 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import AddSubscriptionModal from "./components/AddSubscriptionModal";
-import AppFooter from "./components/AppFooter";
-import { Subscription, TabKey, Theme } from "./components/types";
-import { supabase } from "./lib/supabase";
-import DashboardPanel from "./screens/DashboardPanel";
-import InsightsPanel from "./screens/InsightsPanel";
-import LoginPanel from "./screens/LoginPanel";
-import SettingsPanel from "./screens/SettingsPanel";
-import SplashScreen, { AuthBackground } from "./screens/SplashScreen";
-import SubscriptionList from "./screens/SubscriptionList";
+import AddSubscriptionModal from "../components/AddSubscriptionModal";
+import AppFooter from "../components/AppFooter";
+import { Subscription, TabKey, Theme } from "../components/types";
+import { supabase } from "../lib/supabase";
+import DashboardPanel from "../screens/DashboardPanel";
+import InsightsPanel from "../screens/InsightsPanel";
+import LoginPanel from "../screens/LoginPanel";
+import SettingsPanel from "../screens/SettingsPanel";
+import SplashScreen, { AuthBackground } from "../screens/SplashScreen";
+import SubscriptionList from "../screens/SubscriptionList";
 
 const STORAGE_KEY = "subs_track_state_v1";
 
@@ -77,6 +77,27 @@ const CATEGORY_OPTIONS: Subscription["category"][] = [
   "Business",
   "Utilities",
 ];
+
+const monthMap: Record<string, number> = {
+  Jan: 0,
+  Feb: 1,
+  Mar: 2,
+  Apr: 3,
+  May: 4,
+  Jun: 5,
+  Jul: 6,
+  Aug: 7,
+  Sep: 8,
+  Oct: 9,
+  Nov: 10,
+  Dec: 11,
+};
+
+const formatMonthDay = (date: Date) => {
+  const month = date.toLocaleString("en-US", { month: "short" });
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${month} ${day}`;
+};
 
 const DEFAULT_SUBSCRIPTION_FORM = {
   name: "",
@@ -135,6 +156,7 @@ export default function App() {
   const [isLoading, setIsLoading] = useState(true);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [profileName, setProfileName] = useState("");
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [showSplash, setShowSplash] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
@@ -172,6 +194,13 @@ export default function App() {
   const theme = isDarkMode ? darkTheme : lightTheme;
   const splashTheme = lightTheme;
   const authTheme = splashTheme;
+  const profileLabel =
+    (profileName?.trim() || (email ? email.split("@")[0] : ""))
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? "")
+      .join("") || "S";
 
   useEffect(() => {
     let isMounted = true;
@@ -216,6 +245,7 @@ export default function App() {
       if (!isMounted) return;
       setIsLoggedIn(Boolean(data.session));
       setEmail(data.session?.user?.email ?? "");
+      setProfileName(data.session?.user?.user_metadata?.full_name ?? "");
       setIsAuthReady(true);
     };
 
@@ -224,6 +254,7 @@ export default function App() {
     const { data } = supabase.auth.onAuthStateChange((_event, session) => {
       setIsLoggedIn(Boolean(session));
       setEmail(session?.user?.email ?? "");
+      setProfileName(session?.user?.user_metadata?.full_name ?? "");
       setAuthError(null);
     });
 
@@ -239,6 +270,15 @@ export default function App() {
       return;
     } else {
       setShowSplash(true);
+    }
+  }, [isLoggedIn]);
+
+  useEffect(() => {
+    if (!isLoggedIn) {
+      setIsAddOpen(false);
+      setIsEditOpen(false);
+      setIsNameDropdownOpen(false);
+      setIsDropdownOpen(false);
     }
   }, [isLoggedIn]);
 
@@ -263,6 +303,24 @@ export default function App() {
               status: sub.status === "Active" ? "Paused" : "Active",
             }
           : sub,
+      ),
+    );
+  };
+
+  const handleMarkPaid = (item: Subscription) => {
+    const [monthToken, dayToken] = item.nextBilling.split(" ");
+    const monthIndex = monthMap[monthToken];
+    const dayNumber = Number(dayToken);
+    if (monthIndex === undefined || Number.isNaN(dayNumber)) {
+      return;
+    }
+    const now = new Date();
+    const baseDate = new Date(now.getFullYear(), monthIndex, dayNumber);
+    baseDate.setMonth(baseDate.getMonth() + 1);
+    const nextBilling = formatMonthDay(baseDate);
+    setSubscriptions((prev) =>
+      prev.map((sub) =>
+        sub.name === item.name ? { ...sub, nextBilling } : sub,
       ),
     );
   };
@@ -414,7 +472,7 @@ export default function App() {
                 onPress={() => setActiveTab("settings")}
               >
                 <Text style={[styles.profileChipText, { color: theme.accent }]}>
-                  KS
+                  {profileLabel}
                 </Text>
               </Pressable>
             </View>
@@ -434,6 +492,7 @@ export default function App() {
                 theme={theme}
                 onEdit={handleEdit}
                 onToggleStatus={handleToggleStatus}
+                onMarkPaid={handleMarkPaid}
                 onDelete={handleDelete}
               />
             )}
@@ -443,6 +502,7 @@ export default function App() {
             {activeTab === "settings" && (
               <SettingsPanel
                 email={email}
+                fullName={profileName}
                 theme={theme}
                 isDarkMode={isDarkMode}
                 onToggleDarkMode={() => setIsDarkMode((prev) => !prev)}
@@ -520,31 +580,6 @@ export default function App() {
                 setEditDraft((prev) => (prev ? { ...prev, name: text } : prev))
               }
               placeholder="Name"
-              placeholderTextColor={theme.muted}
-              style={[
-                styles.modalInput2,
-                {
-                  backgroundColor: theme.input,
-                  borderColor: theme.border,
-                  color: theme.text,
-                },
-              ]}
-            />
-
-            <TextInput
-              value={editDraft?.category ?? ""}
-              onChangeText={(text) =>
-                setEditDraft((prev) => {
-                  if (!prev) return prev;
-                  const normalized = CATEGORY_OPTIONS.includes(
-                    text.trim() as Subscription["category"],
-                  )
-                    ? (text.trim() as Subscription["category"])
-                    : prev.category;
-                  return { ...prev, category: normalized };
-                })
-              }
-              placeholder="Category"
               placeholderTextColor={theme.muted}
               style={[
                 styles.modalInput2,

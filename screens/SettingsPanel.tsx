@@ -5,6 +5,7 @@ import { IconSymbol } from "../components/ui/icon-symbol";
 
 type SettingsPanelProps = {
   email: string;
+  fullName?: string;
   theme: Theme;
   isDarkMode: boolean;
   onToggleDarkMode: () => void;
@@ -25,11 +26,20 @@ const confirmLogout = (onLogout: () => void) => {
 
 export default function SettingsPanel({
   email,
+  fullName,
   theme,
   isDarkMode,
   onToggleDarkMode,
   onLogout,
 }: SettingsPanelProps) {
+  const displayName =
+    fullName?.trim() || (email ? email.split("@")[0] : "Subscriber");
+  const initials = displayName
+    .split(" ")
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
   const [isCadenceOpen, setIsCadenceOpen] = useState(false);
   const [cadence, setCadence] =
     useState<(typeof cadenceOptions)[number]>("3 days");
@@ -48,11 +58,13 @@ export default function SettingsPanel({
       >
         <View style={styles.profileHeader}>
           <View style={[styles.avatar, { backgroundColor: theme.accentSoft }]}>
-            <Text style={[styles.avatarText, { color: theme.accent }]}>K</Text>
+            <Text style={[styles.avatarText, { color: theme.accent }]}>
+              {initials || "S"}
+            </Text>
           </View>
           <View>
             <Text style={[styles.profileName, { color: theme.text }]}>
-              Karl Edward Sagliba
+              {displayName}
             </Text>
             <Text style={[styles.profileEmail, { color: theme.subtext }]}>
               {email || "sagliba.karl@gmail.com"}

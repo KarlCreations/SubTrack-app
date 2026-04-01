@@ -1,5 +1,5 @@
-import React, { useMemo } from "react";
-import { Image, StyleSheet, Text, View } from "react-native";
+import React, { useMemo, useState } from "react";
+import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { Subscription, Theme } from "../components/types";
 
 type InsightsPanelProps = {
@@ -18,57 +18,57 @@ const logoMap: Record<string, { label: string; color: string; logo?: any }> = {
   Netflix: {
     label: "N",
     color: "#E50914",
-    logo: require("../../assets/images/netflixLogo.png"),
+    logo: require("../assets/images/netflixLogo.png"),
   },
   Spotify: {
     label: "S",
     color: "#1DB954",
-    logo: require("../../assets/images/spotifyLogo.png"),
+    logo: require("../assets/images/spotifyLogo.png"),
   },
   Notion: {
     label: "N",
     color: "#111827",
-    logo: require("../../assets/images/notionLogo.png"),
+    logo: require("../assets/images/notionLogo.png"),
   },
   "Canva Pro": {
     label: "C",
     color: "#00C4CC",
-    logo: require("../../assets/images/canvaLogo.png"),
+    logo: require("../assets/images/canvaLogo.png"),
   },
   "Cloud Storage": {
     label: "C",
     color: "#0EA5E9",
-    logo: require("../../assets/images/cloudLogo.png"),
+    logo: require("../assets/images/cloudLogo.png"),
   },
   Discord: {
     label: "D",
     color: "#5865F2",
-    logo: require("../../assets/images/discordLogo.png"),
+    logo: require("../assets/images/discordLogo.png"),
   },
   Claude: {
     label: "C",
     color: "#F97316",
-    logo: require("../../assets/images/claudeLogo.png"),
+    logo: require("../assets/images/claudeLogo.png"),
   },
   Copilot: {
     label: "C",
     color: "#60A5FA",
-    logo: require("../../assets/images/copilotLogo.png"),
+    logo: require("../assets/images/copilotLogo.png"),
   },
   Cursor: {
     label: "C",
     color: "#4F46E5",
-    logo: require("../../assets/images/cursoraiLogo.png"),
+    logo: require("../assets/images/cursoraiLogo.png"),
   },
   OpenAI: {
     label: "O",
     color: "#10B981",
-    logo: require("../../assets/images/OpenAiLogo.png"),
+    logo: require("../assets/images/OpenAiLogo.png"),
   },
   "Google Services": {
     label: "G",
     color: "#0EA5E9",
-    logo: require("../../assets/images/googleServicesLogo.png"),
+    logo: require("../assets/images/googleServicesLogo.png"),
   },
 };
 
@@ -159,9 +159,12 @@ export default function InsightsPanel({
   const maxValue = Math.max(...chartData.map((item) => item.value), 1);
 
   const today = new Date();
-  const calendarYear = today.getFullYear();
-  const calendarMonth = today.getMonth();
-  const monthLabel = formatMonthYear(today);
+  const [calendarDate, setCalendarDate] = useState(
+    new Date(today.getFullYear(), today.getMonth(), 1),
+  );
+  const calendarYear = calendarDate.getFullYear();
+  const calendarMonth = calendarDate.getMonth();
+  const monthLabel = formatMonthYear(calendarDate);
   const daysInMonth = getDaysInMonth(calendarYear, calendarMonth);
   const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
   const mondayFirstOffset = (firstDay + 6) % 7;
@@ -169,6 +172,14 @@ export default function InsightsPanel({
     ...Array.from({ length: mondayFirstOffset }, () => null),
     ...Array.from({ length: daysInMonth }, (_, index) => index + 1),
   ];
+
+  const handleMonthChange = (direction: "prev" | "next") => {
+    setCalendarDate((prev) => {
+      const next = new Date(prev);
+      next.setMonth(prev.getMonth() + (direction === "next" ? 1 : -1));
+      return new Date(next.getFullYear(), next.getMonth(), 1);
+    });
+  };
 
   const upcomingPayments = useMemo(() => {
     const year = new Date().getFullYear();
@@ -239,9 +250,39 @@ export default function InsightsPanel({
             <Text style={[styles.calendarTitle, { color: calendarText }]}>
               Next payments calendar
             </Text>
-            <Text style={[styles.calendarSubtitle, { color: calendarMuted }]}>
-              {monthLabel}
-            </Text>
+            <View style={styles.calendarMonthRow}>
+              <Pressable
+                style={[
+                  styles.calendarNavButton,
+                  { backgroundColor: calendarCell },
+                ]}
+                onPress={() => handleMonthChange("prev")}
+              >
+                <Text
+                  style={[styles.calendarNavText, { color: calendarText }]}
+                >
+                  ‹
+                </Text>
+              </Pressable>
+              <Text
+                style={[styles.calendarSubtitle, { color: calendarMuted }]}
+              >
+                {monthLabel}
+              </Text>
+              <Pressable
+                style={[
+                  styles.calendarNavButton,
+                  { backgroundColor: calendarCell },
+                ]}
+                onPress={() => handleMonthChange("next")}
+              >
+                <Text
+                  style={[styles.calendarNavText, { color: calendarText }]}
+                >
+                  ›
+                </Text>
+              </Pressable>
+            </View>
           </View>
           <View style={[styles.calendarPill, { backgroundColor: "#111827" }]}>
             <Text style={[styles.calendarPillText, { color: calendarText }]}>
@@ -601,6 +642,23 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
   },
+  calendarMonthRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginTop: 4,
+  },
+  calendarNavButton: {
+    width: 26,
+    height: 26,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  calendarNavText: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
   calendarPill: {
     paddingHorizontal: 10,
     paddingVertical: 6,
@@ -624,6 +682,7 @@ const styles = StyleSheet.create({
   calendarGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
+    marginHorizontal: -3,
   },
   calendarCell: {
     width: "13.285%",

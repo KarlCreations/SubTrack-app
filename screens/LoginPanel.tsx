@@ -78,7 +78,7 @@ export default function LoginPanel({
         ]}
       >
         <Text style={[styles.appTitle, { color: theme.subtext }]}>
-          Subs Track
+          SubTrack
         </Text>
         <Text style={[styles.title, { color: theme.text }]}>
           {isSignup ? "Create account" : "Welcome back"}

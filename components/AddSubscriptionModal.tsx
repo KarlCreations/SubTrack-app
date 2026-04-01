@@ -21,57 +21,57 @@ const SUBSCRIPTION_OPTIONS: {
   {
     name: "Netflix",
     category: "Entertainment",
-    logo: require("../../assets/images/netflixLogo.png"),
+    logo: require("../assets/images/netflixLogo.png"),
   },
   {
     name: "Spotify",
     category: "Music",
-    logo: require("../../assets/images/spotifyLogo.png"),
+    logo: require("../assets/images/spotifyLogo.png"),
   },
   {
     name: "Notion",
     category: "Business",
-    logo: require("../../assets/images/notionLogo.png"),
+    logo: require("../assets/images/notionLogo.png"),
   },
   {
     name: "Canva Pro",
     category: "Business",
-    logo: require("../../assets/images/canvaLogo.png"),
+    logo: require("../assets/images/canvaLogo.png"),
   },
   {
     name: "Cloud Storage",
     category: "Utilities",
-    logo: require("../../assets/images/cloudLogo.png"),
+    logo: require("../assets/images/cloudLogo.png"),
   },
   {
     name: "Discord",
     category: "Entertainment",
-    logo: require("../../assets/images/discordLogo.png"),
+    logo: require("../assets/images/discordLogo.png"),
   },
   {
     name: "Claude",
     category: "Business",
-    logo: require("../../assets/images/claudeLogo.png"),
+    logo: require("../assets/images/claudeLogo.png"),
   },
   {
     name: "Copilot",
     category: "Business",
-    logo: require("../../assets/images/copilotLogo.png"),
+    logo: require("../assets/images/copilotLogo.png"),
   },
   {
     name: "Cursor",
     category: "Business",
-    logo: require("../../assets/images/cursoraiLogo.png"),
+    logo: require("../assets/images/cursoraiLogo.png"),
   },
   {
     name: "OpenAI",
     category: "Business",
-    logo: require("../../assets/images/OpenAiLogo.png"),
+    logo: require("../assets/images/OpenAiLogo.png"),
   },
   {
     name: "Google Services",
     category: "Utilities",
-    logo: require("../../assets/images/googleServicesLogo.png"),
+    logo: require("../assets/images/googleServicesLogo.png"),
   },
 ];
 
@@ -144,7 +144,9 @@ export default function AddSubscriptionModal({
 }: AddSubscriptionModalProps) {
   const [isDatePickerOpen, setIsDatePickerOpen] = useState(false);
   const today = new Date();
-  const pickerMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+  const [pickerMonth, setPickerMonth] = useState(
+    new Date(today.getFullYear(), today.getMonth(), 1),
+  );
   const monthLabel = pickerMonth.toLocaleString("en-US", {
     month: "long",
     year: "numeric",
@@ -182,6 +184,14 @@ export default function AddSubscriptionModal({
     }
     return null;
   }, [draftBilling, pickerMonth, today]);
+
+  const handleMonthChange = (direction: "prev" | "next") => {
+    setPickerMonth((prev) => {
+      const next = new Date(prev);
+      next.setMonth(prev.getMonth() + (direction === "next" ? 1 : -1));
+      return new Date(next.getFullYear(), next.getMonth(), 1);
+    });
+  };
 
   const selectedLogo = SUBSCRIPTION_OPTIONS.find(
     (option) => option.name === draftName,
@@ -331,9 +341,35 @@ export default function AddSubscriptionModal({
                   },
                 ]}
               >
-                <Text style={[styles.datePickerTitle, { color: theme.text }]}>
-                  {monthLabel}
-                </Text>
+                <View style={styles.datePickerHeader}>
+                  <Pressable
+                    style={[
+                      styles.monthNavButton,
+                      { backgroundColor: theme.input },
+                    ]}
+                    onPress={() => handleMonthChange("prev")}
+                  >
+                    <Text style={[styles.monthNavText, { color: theme.text }]}>
+                      ‹
+                    </Text>
+                  </Pressable>
+                  <Text
+                    style={[styles.datePickerTitle, { color: theme.text }]}
+                  >
+                    {monthLabel}
+                  </Text>
+                  <Pressable
+                    style={[
+                      styles.monthNavButton,
+                      { backgroundColor: theme.input },
+                    ]}
+                    onPress={() => handleMonthChange("next")}
+                  >
+                    <Text style={[styles.monthNavText, { color: theme.text }]}>
+                      ›
+                    </Text>
+                  </Pressable>
+                </View>
                 <View style={styles.datePickerWeekRow}>
                   {["M", "T", "W", "TH", "F", "ST", "SN"].map((day) => (
                     <Text
@@ -547,6 +583,23 @@ const styles = StyleSheet.create({
   },
   datePickerTitle: {
     fontSize: 13,
+    fontWeight: "700",
+  },
+  datePickerHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  monthNavButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 8,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  monthNavText: {
+    fontSize: 16,
     fontWeight: "700",
   },
   datePickerWeekRow: {

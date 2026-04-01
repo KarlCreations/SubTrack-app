@@ -6,57 +6,57 @@ const logoMap: Record<string, { label: string; color: string; logo?: any }> = {
   Netflix: {
     label: "N",
     color: "#E50914",
-    logo: require("../../assets/images/netflixLogo.png"),
+    logo: require("../assets/images/netflixLogo.png"),
   },
   Spotify: {
     label: "S",
     color: "#1DB954",
-    logo: require("../../assets/images/spotifyLogo.png"),
+    logo: require("../assets/images/spotifyLogo.png"),
   },
   Notion: {
     label: "N",
     color: "#111827",
-    logo: require("../../assets/images/notionLogo.png"),
+    logo: require("../assets/images/notionLogo.png"),
   },
   "Canva Pro": {
     label: "C",
     color: "#00C4CC",
-    logo: require("../../assets/images/canvaLogo.png"),
+    logo: require("../assets/images/canvaLogo.png"),
   },
   "Cloud Storage": {
     label: "C",
     color: "#0EA5E9",
-    logo: require("../../assets/images/cloudLogo.png"),
+    logo: require("../assets/images/cloudLogo.png"),
   },
   Discord: {
     label: "D",
     color: "#5865F2",
-    logo: require("../../assets/images/discordLogo.png"),
+    logo: require("../assets/images/discordLogo.png"),
   },
   Claude: {
     label: "C",
     color: "#F97316",
-    logo: require("../../assets/images/claudeLogo.png"),
+    logo: require("../assets/images/claudeLogo.png"),
   },
   Copilot: {
     label: "C",
     color: "#60A5FA",
-    logo: require("../../assets/images/copilotLogo.png"),
+    logo: require("../assets/images/copilotLogo.png"),
   },
   Cursor: {
     label: "C",
     color: "#4F46E5",
-    logo: require("../../assets/images/cursoraiLogo.png"),
+    logo: require("../assets/images/cursoraiLogo.png"),
   },
   OpenAI: {
     label: "O",
     color: "#10B981",
-    logo: require("../../assets/images/OpenAiLogo.png"),
+    logo: require("../assets/images/OpenAiLogo.png"),
   },
   "Google Services": {
     label: "G",
     color: "#0EA5E9",
-    logo: require("../../assets/images/googleServicesLogo.png"),
+    logo: require("../assets/images/googleServicesLogo.png"),
   },
 };
 
@@ -65,6 +65,7 @@ type SubscriptionListProps = {
   theme: Theme;
   onEdit: (subscription: Subscription) => void;
   onToggleStatus: (subscription: Subscription) => void;
+  onMarkPaid: (subscription: Subscription) => void;
   onDelete: (subscription: Subscription) => void;
 };
 
@@ -73,6 +74,7 @@ export default function SubscriptionList({
   theme,
   onEdit,
   onToggleStatus,
+  onMarkPaid,
   onDelete,
 }: SubscriptionListProps) {
   const confirmDelete = (item: Subscription) => {
@@ -160,6 +162,18 @@ export default function SubscriptionList({
                 </Text>
               </View>
               <View style={styles.actionRow}>
+                <Pressable
+                  style={[
+                    styles.actionButton,
+                    styles.actionButtonPaid,
+                    { backgroundColor: theme.accentSoft },
+                  ]}
+                  onPress={() => onMarkPaid(item)}
+                >
+                  <Text style={[styles.actionText, { color: theme.accent }]}>
+                    Paid
+                  </Text>
+                </Pressable>
                 <Pressable
                   style={[
                     styles.actionButton,
@@ -302,6 +316,9 @@ const styles = StyleSheet.create({
   },
   actionButtonWarn: {
     backgroundColor: "#FEF3C7",
+  },
+  actionButtonPaid: {
+    backgroundColor: "#E0E7FF",
   },
   actionButtonDanger: {
     backgroundColor: "#FEE2E2",
